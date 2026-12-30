@@ -88,7 +88,18 @@ class Toolbox:
         return "shipment", self.bank.get_shipment(self.transaction_id)
 
     def _possible_duplicates(self):
-        # EXERCISE 1 (LEARN.md): return ("duplicates", {"matches": [...]}).
-        # A match has the same merchant and amount, within 24 hours, and is not the disputed
-        # transaction itself. Start from self.bank.list_transactions(self.customer_id).
-        raise NotImplementedError("find_possible_duplicates is exercise 1")
+        disputed = self.bank.get_transaction(self.transaction_id)
+        disputed_at = datetime.fromisoformat(disputed["occurred_at"])
+        matches = []
+        for txn in self.bank.list_transactions(self.customer_id):
+            if txn["id"] == disputed["id"]:
+                continue  # the disputed charge itself
+            if txn["merchant"] != disputed["merchant"]:
+                continue
+            if txn["amount_cents"] != disputed["amount_cents"]:
+                continue
+            gap = abs(datetime.fromisoformat(txn["occurred_at"]) - disputed_at)
+            if gap > timedelta(hours=24):
+                continue  # for example, a monthly subscription
+            matches.append(txn)
+        return "duplicates", {"matches": matches}
