@@ -1,6 +1,7 @@
 """The only code that talks to the bank."""
 
 import httpx
+import time
 
 
 class NotFound(Exception):
@@ -43,10 +44,13 @@ class BankClient:
         )
 
     def _get(self, path: str):
-        # EXERCISE 2 (LEARN.md): one 503 currently sends the whole dispute to manual work.
-        # Retry reads that raise BankUnavailable: 3 attempts in total, waiting a little longer
-        # each time. Do not retry NotFound or BankRejected. Why is it safe to retry a GET?
-        return self._send("GET", path)
+        for attempt in range(3):  # attempt is 0, 1, 2
+            try:
+                return self._send("GET", path)
+            except BankUnavailable:
+                # TODO 1: if this was the last attempt, re-raise the error
+                # TODO 2: otherwise wait, a little longer each time
+                pass
 
     def _send(self, method: str, path: str, **kwargs):
         try:
