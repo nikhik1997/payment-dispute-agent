@@ -7,7 +7,6 @@ ask for another customer's records, even if a customer's message tells it to.
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
-
 from dispute_agent.bank_client import BankClient, NotFound
 
 
